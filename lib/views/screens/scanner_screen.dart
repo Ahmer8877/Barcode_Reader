@@ -1,77 +1,81 @@
 import 'package:ai_barcode_scanner/ai_barcode_scanner.dart';
-import 'package:barcodereader/data/controller/scanner_controller.dart';
+import 'package:barcodereader/views/widgets/app_bar.dart';
+import 'package:barcodereader/views/widgets/bottom50%25%20Area_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../widgets/ProductDetailCard.dart';
+import 'package:barcodereader/data/controller/scanner_controller.dart';
 
 class BarcodeScannerScreen extends StatelessWidget {
 
-  ///scanner controller inject with binding
+  ///find the scanner controller variable
   final ScannerController scannerController = Get.find<ScannerController>();
 
   BarcodeScannerScreen({super.key});
 
-   @override
+  @override
   Widget build(BuildContext context) {
 
-     ///main root of screen
-    return Scaffold(
-      ///app bar
-      appBar: AppBar(
-        title: const Text('Scan Product'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-      ),
-      ///main body of screen
-      body:
-      Obx(() => Stack(
-        children: [
-          // Background: Live Camera Scanner
-          AiBarcodeScanner(
-            onDetect: scannerController.onDetect,
-            controller: scannerController.cameraController
-          ),
+    ///adjust the screen height
+    final screenHeight = MediaQuery.of(context).size.height;
 
-          // Foreground: Agar product mil jaye toh Card show karein
-          if (scannerController.isProductFound.value)
-            Positioned(
-              bottom: 20,
-              left: 20,
-              right: 20,
-              // Niche diya gaya separate widget yahan call kiya hai
-              child: ProductDetailCard(
-                barcode: scannerController.scannedBarcode.value,
-                onClose: () {
-                  // Close button dabane par card hide ho jayega
-                  scannerController.reset();
-                },
-              ),
-            )
-          else
-          // Agar scan nahi hua toh simple instructions show karein
-            const Positioned(
-              bottom: 40,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: DecoratedBox(
+    ///main root of app
+    return Scaffold(
+
+      ///app bar
+      appBar: appBar(context),
+
+      ///body of screen
+      body: Column(
+        children: [
+          /// upper 50% area: Camera Scanner
+          SizedBox(
+            height: screenHeight * 0.5,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                /// 1:mobile scanner
+                MobileScanner(
+                  controller: scannerController.cameraController,
+                  onDetect: scannerController.onDetect,
+                ),
+                /// 2:custom detect area in container
+                Container(
+                  width: 250,
+                  height: 250,
                   decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Text(
-                      "Scanning for barcodes...",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
+                    border: Border.all(color: Colors.greenAccent, width: 3),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-              ),
+
+                /// 3:flash screen
+                Positioned(
+                  top: 16,
+                  right: 16,
+                  child: Obx(() => IconButton(
+                    iconSize: 32,
+                    color: Colors.white,
+                    icon: Icon(
+                      scannerController.isTorchOn.value
+                          ? Icons.flash_on
+                          : Icons.flash_off,
+                    ),
+                    onPressed: () {
+                      scannerController.toggleFlashlight();
+                    },
+                  )),
+                ),
+              ],
             ),
-        ],
-      )
           ),
+
+          /// bottom area 50% : List of Cards
+
+          Expanded(
+            child: ScreenBottomArea(),
+          ),
+        ],
+      ),
     );
   }
 }

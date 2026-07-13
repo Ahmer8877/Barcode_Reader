@@ -2,35 +2,18 @@ import 'package:flutter/material.dart';
 
 class ProductDetailCard extends StatelessWidget {
   final String barcode;
-  final VoidCallback onClose;
-
   const ProductDetailCard({
     super.key,
     required this.barcode,
-    required this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top Row: Title aur Close Button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Product Details",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const Divider(),
 
           // Product Information
           ListTile(

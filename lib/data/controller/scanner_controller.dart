@@ -1,63 +1,43 @@
 import 'package:ai_barcode_scanner/ai_barcode_scanner.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../views/widgets/ProductDetailCard.dart';
-
 class ScannerController extends GetxController {
-  final scannedBarcode = ''.obs;
-  // Product milne par UI ko update karne ke liye
+  /// 1. list for products
+  final scannedBarcodesList = <String>[].obs;
 
-  final isProductFound = false.obs;  final isScanning = false.obs;
+  ///torch on or off
+  final isTorchOn = false.obs;
 
-  // 1. Camera Controller yahan banayein aur GetX se control karein
+  ///mobile scanner controller
   final MobileScannerController cameraController = MobileScannerController(
-    detectionSpeed: DetectionSpeed.normal, // 'noDuplicates' ki bajaye 'normal' karein
+    detectionSpeed: DetectionSpeed.noDuplicates,
     facing: CameraFacing.back,
   );
 
-  Future<void> onDetect(BarcodeCapture capture) async {
-    if (isScanning.value) return;
+  ///toggleFlashlight function
+  void toggleFlashlight() {
+    cameraController.toggleTorch();
+    isTorchOn.value = !isTorchOn.value;
+  }
 
+  ///on detect function for scanner
+  void onDetect(BarcodeCapture capture) {
     try {
       final barcode = capture.barcodes.firstWhereOrNull(
             (e) => e.rawValue != null,
       );
 
       if (barcode != null) {
-        isScanning.value = true;
-        scannedBarcode.value = barcode.rawValue!;
+        String newCode = barcode.rawValue!;
 
-        // 2. Scan hone ke foran baad camera pause kar dein
-        cameraController.stop();
-
-        Get.bottomSheet(
-          enableDrag: false,
-          ProductDetailCard(
-            barcode: scannedBarcode.value,
-            onClose: () {
-              Get.back();
-            },
-          ),
-          isScrollControlled: true,
-          backgroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-        ).then((value) {
-          // 3. Sheet band hone par reset aur camera ko dobara chalu (start) karein
-          reset();
-        });
+        // 2. Logic: Check karein ke yeh product pehle se list mein mojood toh nahi hai
+        // Agar nahi hai, toh isay list ke shuru (index 0) mein add kar dein
+        if (!scannedBarcodesList.contains(newCode)) {
+          scannedBarcodesList.insert(0, newCode);
+        }
       }
     } catch (e) {
       Get.snackbar("Error", e.toString());
     }
-  }
-
-  void reset() {
-    scannedBarcode.value = '';
-    isScanning.value = false;
-    // Camera ko resume karein taake naya scan ho sake
-    cameraController.start();
   }
 }
